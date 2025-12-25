@@ -1,0 +1,53 @@
+require("dotenv").config();
+const TelegramBot = require("node-telegram-bot-api");
+
+const token = "";
+
+if (!token) {
+  console.error("Falta TELEGRAM_BOT_TOKEN no ficheiro .env");
+  process.exit(1);
+}
+
+// Bot em modo polling
+const bot = new TelegramBot(token, { polling: true });
+
+console.log("Agente ProTVDE, bot Telegram iniciado.");
+
+bot.on("message", async (msg) => {
+  const chatId = msg.chat.id;
+  const texto = (msg.text || "").trim();
+  console.log("Mensagem recebida,", chatId, texto);
+
+  const pergunta = texto.toLowerCase();
+  let resposta;
+
+  if (!texto) {
+    resposta = "Sou o Agente ProTVDE, envie a sua pergunta por escrito para eu poder ajudar.";
+  } else if (
+    pergunta.includes("ola") ||
+    pergunta.includes("olá") ||
+    pergunta.includes("bom dia") ||
+    pergunta.includes("boa tarde") ||
+    pergunta.includes("boa noite")
+  ) {
+    resposta = "Olá, sou o Agente ProTVDE, diga se é motorista ou operador e em que tema precisa de ajuda, rendimentos, custos, legislação, operadores ou segurança.";
+  } else if (pergunta.includes("lei") || pergunta.includes("legisla")) {
+    resposta = "Sou o Agente ProTVDE, posso ajudar com esclarecimentos sobre a legislação TVDE em Portugal, indique o ponto concreto em que precisa de ajuda.";
+  } else if (pergunta.includes("seguro") || pergunta.includes("seguros")) {
+    resposta = "Sobre seguros TVDE, é importante analisar RC, AP e coberturas específicas para TVDE, diga se é motorista ou operador para orientar melhor.";
+  } else if (
+    pergunta.includes("ganho") ||
+    pergunta.includes("rendimento") ||
+    pergunta.includes("salário")
+  ) {
+    resposta = "Para analisar ganhos e rendimentos TVDE precisamos de dados reais, cidade, operador, plataformas, horas de trabalho e custos, diga em que cidade trabalha e se é motorista independente ou trabalha com operador.";
+  } else {
+    resposta = "Sou o Agente ProTVDE, para ajudar melhor diga se é motorista ou operador e qual é o tema, rendimentos, custos, legislação, operadores, segurança ou plataformas.";
+  }
+
+  try {
+    await bot.sendMessage(chatId, resposta);
+  } catch (err) {
+    console.error("Erro ao enviar mensagem,", err);
+  }
+});
